@@ -1,0 +1,64 @@
+<?php
+// Start session to track logged-in user (for simplicity, we use user_id = 1 for testing)
+session_start();
+if(!isset($_SESSION['user_id'])){
+    $_SESSION['user_id'] = 1; // change this when you implement login system
+}
+
+// Connect to database
+$conn = new mysqli("localhost", "root", "", "dmvs_db");
+
+// Check connection
+if ($conn->connect_error) {
+    die("Connection failed: " . $conn->connect_error);
+}
+
+// Fetch all candidates
+$result = $conn->query("SELECT * FROM candidates");
+?>
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Digital Multimedia Voting System</title>
+</head>
+<body>
+    <h1>Vote for Your Candidate</h1>
+    <?php
+    if($result->num_rows > 0){
+        while($row = $result->fetch_assoc()){
+            echo "<div style='border:1px solid #ccc; padding:10px; margin:10px 0;'>";
+            echo "<h3>".$row['name']."</h3>";
+            
+            // Display photo
+            if($row['photo']) 
+                echo "<img src='uploads/".$row['photo']."' width='200'><br><br>";
+            
+            // Display video
+            if($row['video']) 
+                echo "<video width='300' controls>
+                        <source src='uploads/".$row['video']."' type='video/mp4'>
+                      Your browser does not support video.
+                      </video><br><br>";
+            
+            // Display audio
+            if($row['audio']) 
+                echo "<audio controls>
+                        <source src='uploads/".$row['audio']."' type='audio/mpeg'>
+                      Your browser does not support audio.
+                      </audio><br><br>";
+            
+            // Vote button
+            echo "<form action='vote.php' method='post'>
+                    <input type='hidden' name='candidate_id' value='".$row['id']."'>
+                    <input type='submit' value='Vote'>
+                  </form>";
+            
+            echo "</div>";
+        }
+    } else {
+        echo "No candidates available yet.";
+    }
+    ?>
+</body>
+</html>
